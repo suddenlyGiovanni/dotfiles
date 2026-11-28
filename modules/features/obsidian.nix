@@ -43,8 +43,15 @@ _: {
 
       cli.enable = true;
 
-      # Paths relative to the home directory.
-      vaults.family.target = "Documents/family";
+      # The vaults the CLI can reach: Obsidian knows only the ones registered
+      # here (or opened by hand), and the CLI answers "Vault not found" until
+      # one is open. Paths are relative to the home directory. A vault's name
+      # is its folder's name, so both repository vaults are called "docs".
+      vaults = {
+        family.target = "Documents/family";
+        headless.target = "Developer/work/project/headless/docs";
+        infrastructure.target = "Developer/work/cloud/infrastructure/docs";
+      };
     };
   };
 }
