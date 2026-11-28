@@ -261,6 +261,13 @@ _: {
               ref.item = "secretspec/shared/{profile}/{key}";
             };
             connect-tokens = "bw://";
+            # Your own credentials for company systems (e.g. the hosting.de key that
+            # `just dns-map` in cloud/infrastructure reads with SECRETSPEC_PROVIDER=personal).
+            # In the company vault, so they follow you across machines and end with the account.
+            personal = {
+              uri = "bw://";
+              ref.item = "secretspec/personal/{profile}/{key}";
+            };
           };
         };
       };
