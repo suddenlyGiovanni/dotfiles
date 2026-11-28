@@ -54,7 +54,8 @@
     "command": "starship statusline claude-code"
   },
   "enabledPlugins": {
-    "markdown-lsp@suddenlygiovanni-dotfiles": true
+    "markdown-lsp@suddenlygiovanni-dotfiles": true,
+    "obsidian@obsidian-skills": true
   },
   "extraKnownMarketplaces": {
     "suddenlygiovanni-dotfiles": {
