@@ -1,6 +1,6 @@
-# rex-install: install Rex Beta when it is missing.
+# rex-install: install Rex when it is missing.
 #
-# Rex Beta has no Homebrew cask, but the app's own update feed (a Sparkle
+# Rex has no Homebrew cask, but the app's own update feed (a Sparkle
 # appcast) is public and lists every build as a disk image. This script takes
 # the newest build from the feed, and installs the app from it only if Apple
 # vouches for it: signed by Superlogical's team, and notarized. An app that is
@@ -8,7 +8,7 @@
 #
 # A switch runs it as root (default.nix), with one JSON file as its argument:
 #
-#   { feed: <appcast URL>, team: <Apple team ID>, app: <bundle name, e.g. "Rex Beta.app">,
+#   { feed: <appcast URL>, team: <Apple team ID>, app: <bundle name, e.g. "Rex.app">,
 #     target: <folder, e.g. /Applications>, owner: <account to own the app, or ""> }
 #
 # Nushell in brief, for what follows:
@@ -107,6 +107,8 @@ def install-build [build: record, spec: record]: nothing -> nothing {
 		with-mounted-image $image {|volume|
 			let app = $volume | path join $spec.app
 
+			assert-in-image $app $volume
+
 			assert-signed-by $app $spec.team
 
 			assert-notarized $app
@@ -138,6 +140,19 @@ def fetch-bytes [url: string]: nothing -> binary {
 	http get --raw $url
 }
 
+# Fail unless the app is in the mounted image. Without this, a renamed bundle
+# reaches codesign as a missing path and reads as a bad signature.
+def assert-in-image [app: path, volume: path]: nothing -> nothing {
+	if not ($app | path exists) {
+		let found = ls $volume | where name ends-with '.app' | get name | path basename | str join ', '
+
+		error make {
+			msg: $"($app | path basename) is not in the disk image; it holds: ($found)"
+			help: 'The bundle was renamed. Set appName in modules/features/rex/default.nix to the name above.'
+		}
+	}
+}
+
 # Fail unless the app is signed with a certificate of the Apple team.
 def assert-signed-by [app: path, team: string]: nothing -> nothing {
 	# codesign prints its details on stderr.
@@ -158,7 +173,7 @@ def assert-notarized [app: path]: nothing -> nothing {
 	if $assessment.exit_code != 0 or $assessment.stderr !~ 'source=Notarized Developer ID' {
 		error make {
 			msg: $"Gatekeeper does not accept ($app) as notarized: ($assessment.stderr | str trim)"
-			help: 'Apple has not notarized this build. Wait for the next one, or install Rex Beta by hand.'
+			help: 'Apple has not notarized this build. Wait for the next one, or install Rex by hand.'
 		}
 	}
 }

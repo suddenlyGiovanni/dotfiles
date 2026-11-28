@@ -41,6 +41,12 @@
 {config, ...}: let
   inherit (config.dotfiles.user) dotfilesPath;
   moduleDir = "${dotfilesPath}/modules/features/rex";
+
+  # The bundle name in the disk image, and so in /Applications. It was
+  # "Rex Beta.app" until build 2181 at the latest; install.nu fails with
+  # "not in the disk image" when it changes again.
+  appName = "Rex.app";
+  appTarget = "/Applications";
 in {
   flake.modules.darwin.rex = {
     config,
@@ -55,8 +61,8 @@ in {
     installSpec = pkgs.writeText "rex-install.json" (builtins.toJSON {
       feed = "https://blob.superlogical.com/public/rex-app/preview-arm64/appcast.xml";
       team = "AG92C3PT77";
-      app = "Rex Beta.app";
-      target = "/Applications";
+      app = appName;
+      target = appTarget;
       owner = config.system.primaryUser;
     });
   in {
@@ -68,7 +74,7 @@ in {
     # switch finish.
     system.activationScripts.postActivation.text = lib.mkIf pkgs.stdenv.hostPlatform.isAarch64 ''
       ${lib.getExe pkgs.nushell} --no-config-file ${./install.nu} ${installSpec} \
-        || echo "warning: Rex Beta is not installed; the next switch tries again" >&2
+        || echo "warning: Rex is not installed; the next switch tries again" >&2
     '';
   };
 
@@ -78,7 +84,7 @@ in {
     pkgs,
     ...
   }: let
-    cli = "/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex";
+    cli = "${appTarget}/${appName}/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex";
     link = config.lib.file.mkOutOfStoreSymlink;
   in {
     xdg.configFile = {
@@ -96,7 +102,7 @@ in {
         name = "rex";
         text = ''
           if [[ ! -x ${lib.escapeShellArg cli} ]]; then
-            echo "rex: Rex Beta is not installed (https://www.superlogical.com/rex/docs/installation)" >&2
+            echo "rex: Rex is not installed at ${lib.escapeShellArg cli} (https://www.superlogical.com/rex/docs/installation)" >&2
             exit 127
           fi
           exec ${lib.escapeShellArg cli} "$@"
