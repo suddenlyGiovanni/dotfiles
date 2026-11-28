@@ -14,8 +14,8 @@ or `CLAUDE.md` comes after this file and wins where they differ.
   (settings, rules, skills, agents, hooks) and `.mcp.json`, committed, so colleagues get the same
   setup when they clone it.
 - **Conventions shared by every work repository** belong to the team, in
-  `infrastructure/developer` (`~/Developer/work/developer`), not in one repository and not in
-  personal configuration.
+  `infrastructure/developer` (`~/Developer/work/infrastructure/developer`), not in one repository
+  and not in personal configuration.
 - **Personal preferences never go into a work repository's committed files.** Use
   `CLAUDE.local.md` or `.claude/settings.local.json`, which stay on this machine.
 
@@ -23,6 +23,8 @@ or `CLAUDE.md` comes after this file and wins where they differ.
 
 - Work repositories are on the self-hosted GitLab at `dev.thingos.io`: use `glab` for merge
   requests, issues and pipelines, not `gh`.
+- A clone lives at `~/Developer/work/<GitLab full path>`, mirroring the group hierarchy (e.g.
+  `cloud/connect-mesh-cloud/core`). Clone new repositories there; never flatten the path.
 - Team secrets live in the company Vaultwarden (`pw.thingos.io`), read through `with-secrets` and
   a repository's `secretspec.toml`. Never write a secret to a file, a commit, or the conversation.
 - An agent session has its own credentials (the agent tier): git pushes over HTTPS and commits are
