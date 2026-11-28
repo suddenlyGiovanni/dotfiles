@@ -17,7 +17,8 @@
   "model": "opus[1m]",
   "skillOverrides": {
     "herdr": "off",
-    "hunk-review": "off"
+    "hunk-review": "off",
+    "rex": "off"
   },
   "hooks": {
     "SessionStart": [
