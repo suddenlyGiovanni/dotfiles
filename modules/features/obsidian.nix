@@ -1,25 +1,50 @@
 # Obsidian - Knowledge base and note-taking app, and its command line interface
+# https://obsidian.md/help/cli
 #
-# The cask installs the app. The app bundles its CLI at
-# Contents/MacOS/obsidian-cli (installer 1.12.7+). The CLI is a client: it talks
-# to the running app, which needs Settings → General → "Command line interface"
-# turned on. https://obsidian.md/help/cli
+# The app comes from nixpkgs, pinned by flake.lock: `nix flake update` moves
+# it, and Home Manager's programs.obsidian sets updateDisabled so the app does
+# not update its installer behind the pin. Home Manager copies the bundle to
+# ~/Applications/Home Manager Apps/.
 #
-# The app's own "Register" button runs `sudo ln -sf … /usr/local/bin/obsidian`
-# through an admin prompt: a link outside this configuration that no switch
-# would know about. Instead, Home Manager links the CLI into ~/.local/bin, which
-# home-core.nix puts on PATH, and which the login-environment agent
-# (session.nix) exports to GUI apps such as Claude.app. Skip the app's prompt.
+# The CLI is a client of the running app. programs.obsidian turns it on (`cli`
+# in ~/Library/Application Support/obsidian/obsidian.json, the "Command line
+# interface" toggle) and registers the vaults there. It merges into that file
+# with jq, so the keys Obsidian adds survive and the declared ones win.
 #
-# mkOutOfStoreSymlink: the target is the cask's bundle, not a store path, so the
-# link follows the app across Homebrew updates.
+# WHAT IS NOT HERE, ON PURPOSE
+#
+# - A vault's .obsidian/ settings. Each vault tracks them in its own
+#   repository, and Obsidian rewrites them: a link into the store would break
+#   at the first change (ADR-009). So no vault sets `settings`.
+# - Obsidian's "Register" button: skip it. It links /usr/local/bin/obsidian
+#   through an admin prompt, outside this configuration.
 _: {
-  flake.modules.darwin.obsidian = _: {
-    homebrew.casks = ["obsidian"];
-  };
+  flake.modules.homeManager.obsidian = {pkgs, ...}: let
+    # dontFixup keeps the bundle as Obsidian signed it. The fixup phase strips
+    # the binaries and re-signs them ad hoc: the Developer ID, the notarization
+    # and the hardened runtime are gone, and macOS ties Keychain items and
+    # privacy grants (the vault in ~/Documents) to an identity that changes
+    # with every build. Without it, `codesign --verify --deep --strict` passes
+    # and spctl reports "Notarized Developer ID", as for the cask.
+    obsidian = pkgs.obsidian.overrideAttrs {dontFixup = true;};
+  in {
+    programs.obsidian = {
+      enable = true;
 
-  flake.modules.homeManager.obsidian = {config, ...}: {
-    home.file.".local/bin/obsidian".source =
-      config.lib.file.mkOutOfStoreSymlink "/Applications/Obsidian.app/Contents/MacOS/obsidian-cli";
+      # nixpkgs names the app launcher bin/obsidian and the CLI
+      # bin/obsidian-cli. Obsidian's docs and the obsidian-skills plugin call
+      # the CLI `obsidian`, so this package carries the bundle and names the
+      # CLI `obsidian`; the app opens from ~/Applications or Spotlight.
+      package = pkgs.runCommand "obsidian-${obsidian.version}" {inherit (obsidian) version meta;} ''
+        mkdir -p $out/Applications $out/bin
+        ln -s ${obsidian}/Applications/Obsidian.app $out/Applications/Obsidian.app
+        ln -s ${obsidian}/bin/obsidian-cli $out/bin/obsidian
+      '';
+
+      cli.enable = true;
+
+      # Paths relative to the home directory.
+      vaults.family.target = "Documents/family";
+    };
   };
 }
