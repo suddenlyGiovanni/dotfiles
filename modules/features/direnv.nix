@@ -83,8 +83,8 @@ _: {
       # into .worktrees/. Acceptable for local dirs; do not extend these
       # prefixes to shared or untrusted locations.
       config.whitelist.prefix = [
-        "${config.home.homeDirectory}/Developer/work/headless/.worktrees"
-        "${config.home.homeDirectory}/Developer/work/headless/.claude/worktrees"
+        "${config.home.homeDirectory}/Developer/work/project/headless/.worktrees"
+        "${config.home.homeDirectory}/Developer/work/project/headless/.claude/worktrees"
       ];
     };
   };
