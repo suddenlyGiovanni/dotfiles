@@ -37,7 +37,7 @@ _: {
       casks = [
         # Productivity
         "chatgpt" # OpenAI's official ChatGPT desktop app
-        "obsidian" # Knowledge base and note-taking app
+        # obsidian: obsidian.nix, with its CLI link
 
         # Development
         "visual-studio-code" # Open-source code editor
