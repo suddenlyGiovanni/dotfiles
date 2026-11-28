@@ -15,41 +15,10 @@
     "defaultMode": "auto"
   },
   "model": "opus[1m]",
-  "statusLine": {
-    "type": "command",
-    "command": "starship statusline claude-code"
-  },
-  "enabledPlugins": {
-    "markdown-lsp@suddenlygiovanni-dotfiles": true
-  },
   "skillOverrides": {
     "herdr": "off",
     "hunk-review": "off"
   },
-  "extraKnownMarketplaces": {
-    "suddenlygiovanni-dotfiles": {
-      "source": {
-        "source": "directory",
-        "path": "/Users/suddenlygiovanni/Developer/dotfiles/modules/features/claude-code/plugins"
-      }
-    }
-  },
-  "outputStyle": "Concise",
-  "sandbox": {
-    "enabled": false,
-    "allowUnsandboxedCommands": true
-  },
-  "effortLevel": "high",
-  "tui": "fullscreen",
-  "autoMemoryEnabled": false,
-  "autoDreamEnabled": true,
-  "skipWorkflowUsageWarning": true,
-  "theme": "auto",
-  "verbose": true,
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true,
-  "voiceEnabled": true,
   "hooks": {
     "SessionStart": [
       {
@@ -78,5 +47,42 @@
         ]
       }
     ]
-  }
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "starship statusline claude-code"
+  },
+  "enabledPlugins": {
+    "markdown-lsp@suddenlygiovanni-dotfiles": true
+  },
+  "extraKnownMarketplaces": {
+    "suddenlygiovanni-dotfiles": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/suddenlygiovanni/Developer/dotfiles/modules/features/claude-code/plugins"
+      }
+    },
+    "obsidian-skills": {
+      "source": {
+        "source": "github",
+        "repo": "obsidianmd/obsidian-skills"
+      }
+    }
+  },
+  "outputStyle": "Concise",
+  "sandbox": {
+    "enabled": false,
+    "allowUnsandboxedCommands": true
+  },
+  "effortLevel": "high",
+  "tui": "fullscreen",
+  "autoMemoryEnabled": false,
+  "autoDreamEnabled": true,
+  "skipWorkflowUsageWarning": true,
+  "theme": "auto",
+  "verbose": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "skipAutoPermissionPrompt": true,
+  "voiceEnabled": true
 }
