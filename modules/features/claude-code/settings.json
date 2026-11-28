@@ -69,7 +69,7 @@
       }
     }
   },
-  "outputStyle": "Concise",
+  "outputStyle": "Explanatory",
   "sandbox": {
     "enabled": false,
     "allowUnsandboxedCommands": true
