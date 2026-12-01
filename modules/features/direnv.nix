@@ -78,13 +78,20 @@ _: {
       # whitelist matches on the .envrc's absolute path, implicitly allowing
       # every nested worktree regardless of content hash.
       #
+      # The connect app repo has no WorktreeCreate hook, so every Claude Code
+      # worktree it gets (under .claude/worktrees/) came up blocked until a
+      # manual `direnv allow`. It is trusted from its root down: the main
+      # checkout and every worktree nested under it, wherever it is made.
+      #
       # SECURITY: any .envrc placed under a whitelisted prefix is executed
       # by direnv with no prompt — that includes a branch checked out by hand
-      # into .worktrees/. Acceptable for local dirs; do not extend these
-      # prefixes to shared or untrusted locations.
+      # into .worktrees/, and for connect, a change to the main checkout's
+      # .envrc pulled from upstream. Acceptable for local dirs; do not extend
+      # these prefixes to shared or untrusted locations.
       config.whitelist.prefix = [
         "${config.home.homeDirectory}/Developer/work/project/headless/.worktrees"
         "${config.home.homeDirectory}/Developer/work/project/headless/.claude/worktrees"
+        "${config.home.homeDirectory}/Developer/work/project/connect"
       ];
     };
   };
