@@ -97,10 +97,6 @@ files, and `nix flake check` on every tracked file. A file that passes `just lin
   none of the Claude Code hooks above: in it, run `just fmt` after editing and `just check` before
   you finish, and follow the PreToolUse rules by hand.
 
-## Known Issues
-
-- **zsh `initExtra` deprecation warning**: Build output shows `programs.zsh.initExtra is deprecated, use programs.zsh.initContent`. This comes from the `onepassword-shell-plugins` input (upstream `nix/shell-plugins.nix` sets `programs.zsh.initExtra`). Open upstream PRs: [#550](https://github.com/1Password/shell-plugins/pull/550), [#564](https://github.com/1Password/shell-plugins/pull/564). Run `nix flake update onepassword-shell-plugins` periodically to pick up the fix once merged.
-
 ## Documentation
 
 For detailed guidance, see:

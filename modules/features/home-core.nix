@@ -39,7 +39,7 @@ in {
         nixd # nix lsp daemon
         shellcheck # Shell script analysis tool
         shfmt # A shell parser and formatter
-        openssl_oqs
+        openssl # TLS/crypto toolkit (3.5+ ships the post-quantum algorithms openssl_oqs used to add)
       ];
 
       # ── Nix Configuration ───────────────────────────────────────────────────
@@ -48,7 +48,7 @@ in {
         experimental-features = nix-command flakes
       '';
 
-      stateVersion = mkDefault "26.11";
+      stateVersion = mkDefault "27.05";
     };
 
     # ── Programs ──────────────────────────────────────────────────────────────
