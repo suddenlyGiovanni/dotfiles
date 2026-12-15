@@ -27,7 +27,13 @@ _: {
         hostname = "suddenlyGiovannis-MacBook-Work";
         hostRole = "work";
         homebrew.casks = [
-          "bitwarden" # Vaultwarden desktop app: Touch ID unlock for bwbio (features/bitwarden)
+          # Vaultwarden desktop app: Touch ID unlock for bwbio (features/bitwarden). Not greedy: the
+          # app is held at 2026.10.4, because bwbio 1.4.4 gets no answer from Desktop 2026.11.x
+          # (jeanregisser/bitwarden-cli-bio#12). Make it greedy again once bwbio supports 2026.11.
+          {
+            name = "bitwarden";
+            greedy = false;
+          }
           "claude" # Anthropic's official Claude AI desktop app
           "figma@beta" # Collaborative team software
           "jetbrains-toolbox" # Installs and updates WebStorm and Android Studio in ~/Applications. The cask, not nixpkgs: Toolbox replaces itself when it updates
