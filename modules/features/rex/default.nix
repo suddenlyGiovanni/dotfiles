@@ -1,10 +1,12 @@
-# Rex - terminal workspace for people and agents (beta)
+# Rex - terminal workspace for people and agents
 # https://www.superlogical.com/rex/docs/installation
 # https://www.superlogical.com/rex/docs/customize/config
 #
-# Rex Beta has no Homebrew cask and its docs give no download link. On a Mac
-# without it, a switch downloads it from the app's own update feed and checks
-# its signature (install.nu, below); after that the app updates itself.
+# Installed from the rex-app Homebrew cask (stable channel). The app updates
+# itself; the cask also links the rex CLI from inside the bundle to
+# /opt/homebrew/bin/rex and generates its bash, zsh and fish completions.
+# Removing the cask zaps ~/.config/rex (the link below) and the preferences;
+# the repository keeps both.
 #
 # This module also tracks everything that configures it:
 #
@@ -13,7 +15,6 @@
 #   Settings window         macOS preferences, com.superlogical.rex   ./preferences.json, written on switch
 #   Claude Code skill       ~/.config/claude/skills/rex         agents/skills/rex, linked
 #   Claude Code hook        ~/.config/claude/settings.json      claude-code/settings.json
-#   the rex CLI             inside the app bundle               a wrapper on PATH
 #
 # WHY TWO MECHANISMS
 #
@@ -41,41 +42,12 @@
 {config, ...}: let
   inherit (config.dotfiles.user) dotfilesPath;
   moduleDir = "${dotfilesPath}/modules/features/rex";
-
-  # The bundle name in the disk image, and so in /Applications. It was
-  # "Rex Beta.app" until build 2181 at the latest; install.nu fails with
-  # "not in the disk image" when it changes again.
-  appName = "Rex.app";
-  appTarget = "/Applications";
 in {
   flake.modules.darwin.rex = {
-    config,
-    lib,
-    pkgs,
-    ...
-  }: let
-    # install.nu: on a Mac without Rex, download the newest build named by the
-    # app's own update feed, and copy it to /Applications only if it is signed
-    # by Superlogical (Apple team AG92C3PT77) and notarized. The feed is the
-    # one the installed app reads (its SUFeedURL); the builds are arm64 only.
-    installSpec = pkgs.writeText "rex-install.json" (builtins.toJSON {
-      feed = "https://blob.superlogical.com/public/rex-app/preview-arm64/appcast.xml";
-      team = "AG92C3PT77";
-      app = appName;
-      target = appTarget;
-      owner = config.system.primaryUser;
-    });
-  in {
+    homebrew.casks = ["rex-app"];
+
     system.defaults.CustomUserPreferences."com.superlogical.rex" =
       builtins.fromJSON (builtins.readFile ./preferences.json);
-
-    # Runs on every switch, and does nothing once the app is there: Sparkle
-    # inside the app keeps it current. A failed download warns and lets the
-    # switch finish.
-    system.activationScripts.postActivation.text = lib.mkIf pkgs.stdenv.hostPlatform.isAarch64 ''
-      ${lib.getExe pkgs.nushell} --no-config-file ${./install.nu} ${installSpec} \
-        || echo "warning: Rex is not installed; the next switch tries again" >&2
-    '';
   };
 
   flake.modules.homeManager.rex = {
@@ -84,7 +56,6 @@ in {
     pkgs,
     ...
   }: let
-    cli = "${appTarget}/${appName}/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex";
     link = config.lib.file.mkOutOfStoreSymlink;
   in {
     xdg.configFile = {
@@ -96,19 +67,6 @@ in {
     };
 
     home.packages = [
-      # A wrapper, not a link: the path has spaces, and the message says what is
-      # missing on a Mac that has no Rex yet.
-      (pkgs.writeShellApplication {
-        name = "rex";
-        text = ''
-          if [[ ! -x ${lib.escapeShellArg cli} ]]; then
-            echo "rex: Rex is not installed at ${lib.escapeShellArg cli} (https://www.superlogical.com/rex/docs/installation)" >&2
-            exit 127
-          fi
-          exec ${lib.escapeShellArg cli} "$@"
-        '';
-      })
-
       # The formats plugin reads .plist files; nixpkgs builds it for the same
       # Nushell version, and --plugins loads it for this run only.
       (pkgs.writeShellApplication {

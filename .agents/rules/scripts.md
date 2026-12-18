@@ -10,7 +10,7 @@ paths:
 # Scripts
 
 A script here is a program someone else reads and changes. Hold it to the bar of the code we ship.
-[modules/features/rex/install.nu](../../modules/features/rex/install.nu) is a worked example.
+[.agents/hooks/tool-guard/](../hooks/tool-guard/mod.nu) is a worked example.
 
 ## Which language
 
