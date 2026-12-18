@@ -29,7 +29,9 @@ _: {
         homebrew.casks = [
           # Vaultwarden desktop app: Touch ID unlock for bwbio (features/bitwarden). Not greedy: the
           # app is held at 2026.10.4, because bwbio 1.4.4 gets no answer from Desktop 2026.11.x
-          # (jeanregisser/bitwarden-cli-bio#12). Make it greedy again once bwbio supports 2026.11.
+          # (jeanregisser/bitwarden-cli-bio#12). Not greedy only stops brew: the app's own updater
+          # is held off by the launchd agent in features/bitwarden (BITWARDEN_NO_UPDATER). Make it
+          # greedy again, and drop that agent, once bwbio supports 2026.11.
           {
             name = "bitwarden";
             greedy = false;

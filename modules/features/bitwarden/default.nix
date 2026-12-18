@@ -181,7 +181,13 @@ _: {
         exec 9>"$lockfile"
         flock -s 9
 
-        BW_SESSION="$(bwbio unlock --raw)"
+        # Desktop 2026.11 stopped answering bwbio 1.4.4 (jeanregisser/bitwarden-cli-bio#12):
+        # when Touch ID cannot unlock, ask for the master password rather than fail. bw's
+        # prompt goes to stderr, so --raw still prints only the session key.
+        if ! BW_SESSION="$(bwbio unlock --raw)" || [ -z "$BW_SESSION" ]; then
+          echo "with-secrets: Touch ID unlock through the desktop app failed, using the master password" >&2
+          BW_SESSION="$(bw unlock --raw)"
+        fi
         export BW_SESSION
 
         # bw only reads its local copy of the vault and neither bw nor bwbio syncs on
@@ -247,6 +253,19 @@ _: {
             fi
           fi
         '';
+      };
+
+      # Holds Bitwarden Desktop at 2026.10.4 (see the cask in hosts.nix): `greedy = false` only
+      # stops brew, the app updates itself in the background. Its updater skips the check when
+      # BITWARDEN_NO_UPDATER=1 is in its environment. Set in the launchd session, the variable
+      # reaches every launch: Dock, Spotlight, Finder, `open`. Keep the app's own "Start
+      # automatically on login" off, or it may start before this agent has run.
+      launchd.agents.bitwarden-no-updater = {
+        enable = true;
+        config = {
+          ProgramArguments = ["/bin/launchctl" "setenv" "BITWARDEN_NO_UPDATER" "1"];
+          RunAtLoad = true;
+        };
       };
 
       # No ?server=: secretspec would run an extra `bw status` (a Node start) to check
